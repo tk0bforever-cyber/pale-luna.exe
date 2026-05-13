@@ -11,11 +11,13 @@ body{
     background:black;
     color:#e6e6e6;
     font-family:"Courier New", monospace;
-    padding:30px;
     overflow:hidden;
 }
 
 #screen{
+    height:100vh;
+    overflow-y:auto;
+    padding:30px;
     white-space:pre-line;
     font-size:20px;
     line-height:1.6;
@@ -25,9 +27,9 @@ input{
     background:transparent;
     border:none;
     outline:none;
-    color:#e6e6e6;
+    color:white;
     font-size:20px;
-    font-family:"Courier New";
+    font-family:"Courier New", monospace;
     width:100%;
 }
 
@@ -48,12 +50,12 @@ input{
 }
 
 .flicker{
-    animation:flicker 0.15s infinite;
+    animation:flicker 0.12s infinite;
 }
 
 @keyframes flicker{
     0%{opacity:1;}
-    50%{opacity:0.4;}
+    50%{opacity:0.3;}
     100%{opacity:1;}
 }
 </style>
@@ -72,32 +74,36 @@ let estado = {
     comandos: 0
 };
 
-// ---------------- ARCHIVO ABRIENDO ----------------
+// ---------------- BOOT ----------------
 
 const boot = [
-"ABRIENDO ARCHIVO: PALE_LUNA.exe",
+"INICIANDO PALE_LUNA.exe",
 "",
-"RECUPERANDO DATOS...",
-"ERROR: ARCHIVO PARCIALMENTE CORRUPTO",
+"RECUPERANDO ARCHIVOS...",
+"ERROR: SISTEMA INESTABLE",
 "",
-"¿DESEAS CONTINUAR? (SI/NO)",
+"ESTE ARCHIVO NO DEBERÍA EXISTIR",
+"",
+"COMANDOS: si / no / mirar",
+"",
 ">"
 ];
 
 let i = 0;
 
-function imprimirBoot(){
+function bootScreen(){
     if(i < boot.length){
         screen.innerHTML += boot[i] + "\n";
         i++;
-        setTimeout(imprimirBoot, 900);
+        autoScroll();
+        setTimeout(bootScreen, 800);
     } else {
         input();
-        eventosMalditos();
+        eventos();
     }
 }
 
-imprimirBoot();
+bootScreen();
 
 // ---------------- INPUT ----------------
 
@@ -114,78 +120,77 @@ function input(){
             procesar(cmd);
         }
     });
+
+    autoScroll();
 }
 
-// ---------------- LÓGICA ----------------
+// ---------------- LOGICA ----------------
 
 function procesar(cmd){
 
     estado.comandos++;
     estado.corrupcion += 5;
 
-    // RESPUESTA DEL "ARCHIVO"
-
     if(cmd === "si"){
-        screen.innerHTML += "\nCARGANDO ENTORNO...\n";
-        pantallaInicial();
+        screen.innerHTML += "\nARCHIVO ACEPTADO...\n";
+        eventoInicio();
     }
 
     else if(cmd === "no"){
-        pantallaRebelde();
+        screen.innerHTML += "\nNEGACIÓN DETECTADA...\n";
+        pantallaRota();
     }
 
     else if(cmd === "mirar"){
-        screen.innerHTML += "\nNO HAY NADA QUE VER AQUÍ.\n";
+        screen.innerHTML += "\nLA LUNA TE OBSERVA.\n";
     }
 
     else{
-        screen.innerHTML += "\nCOMANDO NO RECONOCIDO.\n";
+        screen.innerHTML += "\nCOMANDO INVALIDO.\n";
     }
 
-    if(estado.comandos > 5){
-        despertarEntidad();
+    if(estado.comandos > 4){
+        despertar();
     }
 
     input();
+    autoScroll();
 }
 
 // ---------------- ESCENAS ----------------
 
-function pantallaInicial(){
+function eventoInicio(){
     setTimeout(()=>{
-        screen.innerHTML += "\nUBICACIÓN: BOSQUE NO REGISTRADO\n";
+        screen.innerHTML += "\nENTRANDO AL SISTEMA...\n";
+        autoScroll();
     },800);
-
-    setTimeout(()=>{
-        screen.innerHTML += "LA LUNA NO DEBERÍA ESTAR AQUÍ\n";
-    },2000);
 
     setTimeout(()=>{
         document.body.classList.add("glitch");
-    },4000);
+        screen.innerHTML += "TODO ES INESTABLE...\n";
+        autoScroll();
+    },2500);
 }
 
-function pantallaRebelde(){
+function pantallaRota(){
     setTimeout(()=>{
         document.body.classList.add("invert");
-        screen.innerHTML += "\nEL ARCHIVO NO ACEPTA NEGACIÓN.\n";
+        screen.innerHTML += "\nNO PUEDES SALIR.\n";
+        autoScroll();
     },800);
-
-    setTimeout(()=>{
-        screen.innerHTML += "TE QUEDAS AQUÍ.\n";
-    },2000);
 }
 
 // ---------------- ENTIDAD ----------------
 
-function despertarEntidad(){
+function despertar(){
 
     if(estado.entidad) return;
 
     estado.entidad = true;
 
     setTimeout(()=>{
-        screen.innerHTML += "\nALGO HA NOTADO TU PRESENCIA...\n";
+        screen.innerHTML += "\nALGO DESPERTÓ DENTRO DEL ARCHIVO...\n";
+        autoScroll();
     },1000);
 
     setTimeout(()=>{
@@ -193,47 +198,48 @@ function despertarEntidad(){
     },2000);
 
     setTimeout(()=>{
-        screen.innerHTML += "\nNO ERA UN JUEGO.\n";
+        screen.innerHTML += "\nPALE_LUNA.exe TE ESTÁ OBSERVANDO.\n";
+        autoScroll();
     },4000);
-
-    setTimeout(()=>{
-        screen.innerHTML += "\nERA UNA OBSERVACIÓN.\n";
-    },6000);
-
-    setTimeout(()=>{
-        screen.innerHTML += "\nPALE_LUNA.exe HA TOMADO CONTROL.\n";
-    },9000);
 }
 
-// ---------------- EVENTOS MALDITOS ----------------
+// ---------------- EVENTOS ----------------
 
-function eventosMalditos(){
+function eventos(){
 
     setInterval(()=>{
 
-        let eventos = [
+        let lista = [
             "EL ARCHIVO SE REESCRIBE SOLO...",
-            "NO DEBERÍAS ESTAR LEYENDO ESTO.",
-            "LA LUNA SE ACERCA A TU PANTALLA.",
-            "SE DETECTA PRESENCIA ADICIONAL.",
-            "ERROR: MEMORIA COMPROMETIDA."
+            "NO CONFÍES EN ESTO.",
+            "LA LUNA SE ACERCA.",
+            "MEMORIA CORRUPTA DETECTADA.",
+            "ALGO TE SIGUE."
         ];
 
-        let e = eventos[Math.floor(Math.random()*eventos.length)];
+        let e = lista[Math.floor(Math.random()*lista.length)];
 
         screen.innerHTML += "\n" + e + "\n";
 
         estado.corrupcion++;
 
-        if(estado.corrupcion > 50){
+        if(estado.corrupcion > 40){
             document.body.classList.add("invert");
         }
 
-        if(estado.corrupcion > 80){
-            screen.innerHTML += "\n>>> NO PUEDES SALIR <<<\n";
+        if(estado.corrupcion > 70){
+            screen.innerHTML += "\n>>> NO HAY SALIDA <<<\n";
         }
 
+        autoScroll();
+
     },4000);
+}
+
+// ---------------- SCROLL FIX ----------------
+
+function autoScroll(){
+    screen.scrollTop = screen.scrollHeight;
 }
 </script>
 
