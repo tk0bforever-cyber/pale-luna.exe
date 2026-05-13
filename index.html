@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>PALE_LUNA.exe</title>
+<title>LUNA_PÁLIDA.sys</title>
 
 <style>
 body{
     margin:0;
     background:black;
-    color:#e6e6e6;
+    color:#dcdcdc;
     font-family:"Courier New", monospace;
     overflow:hidden;
 }
@@ -17,15 +17,16 @@ body{
     height:100vh;
     overflow-y:auto;
     padding:30px;
-    font-size:20px;
     white-space:pre-line;
+    font-size:20px;
+    line-height:1.6;
 }
 
 input{
     background:transparent;
     border:none;
     outline:none;
-    color:white;
+    color:#dcdcdc;
     font-size:20px;
     font-family:"Courier New";
     width:100%;
@@ -37,7 +38,9 @@ input{
 
 @keyframes glitch{
     0%{transform:translate(0,0);}
-    50%{transform:translate(2px,-2px);}
+    25%{transform:translate(-2px,1px);}
+    50%{transform:translate(2px,-1px);}
+    75%{transform:translate(-1px,2px);}
     100%{transform:translate(0,0);}
 }
 
@@ -55,21 +58,22 @@ input{
 const screen = document.getElementById("screen");
 
 let estado = {
-    corrupcion: 0,
-    fase: "inicio",
+    fase: 0,
     peligro: false,
-    sueloFragil: false
+    corrupcion: 0,
+    ubicacion: "desconocida"
 };
 
-// ---------------- INTRO ----------------
-
 const intro = [
-"INICIANDO PALE_LUNA.exe...",
+"INICIANDO SISTEMA...",
 "",
-"SISTEMA INESTABLE DETECTADO",
+"ARCHIVO: LUNA_PÁLIDA.sys",
+"ESTADO: CORRUPTO",
+"",
+"UBICACIÓN: DESCONOCIDA",
 "",
 "COMANDOS:",
-"si / no / mirar / escuchar / caminar / norte / sur / correr / abrir / leer / recordar / aceptar / esconderte / cavar",
+"mirar / caminar / norte / sur / esconderte / cavar / aceptar",
 "",
 ">"
 ];
@@ -80,17 +84,15 @@ function boot(){
     if(i < intro.length){
         screen.innerHTML += intro[i] + "\n";
         i++;
-        autoScroll();
+        scroll();
         setTimeout(boot, 700);
     } else {
         input();
-        eventos();
+        loop();
     }
 }
 
 boot();
-
-// ---------------- INPUT ----------------
 
 function input(){
     const inp = document.createElement("input");
@@ -102,125 +104,112 @@ function input(){
             const cmd = inp.value.toLowerCase().trim();
             screen.innerHTML += cmd + "\n";
             inp.remove();
-            procesar(cmd);
+            ejecutar(cmd);
             input();
         }
     });
 
-    autoScroll();
+    scroll();
 }
 
-// ---------------- LOGICA ----------------
-
-function procesar(cmd){
+function ejecutar(cmd){
 
     estado.corrupcion++;
 
-    // 🔥 eventos que activan estados contextuales
-    if(Math.random() > 0.7){
-        estado.peligro = true;
-        screen.innerHTML += "ALGO TE ESTÁ SIGUIENDO...\n";
-    }
-
+    // eventos ocultos
     if(Math.random() > 0.75){
-        estado.sueloFragil = true;
-        screen.innerHTML += "EL SUELO PARECE INESTABLE...\n";
+        estado.peligro = true;
+        screen.innerHTML += "ALGO TE OBSERVA...\n";
     }
 
     switch(cmd){
 
-        case "esconderte":
+        case "mirar":
+            screen.innerHTML += "LA LUNA NO ESTÁ FIJA.\n";
+            break;
 
+        case "caminar":
+            estado.ubicacion = "sendero";
+            screen.innerHTML += "AVANZAS SIN MAPA.\n";
+            break;
+
+        case "norte":
+            estado.ubicacion = "bosque";
+            screen.innerHTML += "ENTRAS AL BOSQUE MUERTO.\n";
+            break;
+
+        case "sur":
+            estado.ubicacion = "vacío";
+            screen.innerHTML += "NO HAY NADA AQUÍ.\n";
+            break;
+
+        case "esconderte":
             if(estado.peligro){
-                screen.innerHTML += "TE OCULTAS EN LA OSCURIDAD...\n";
+                screen.innerHTML += "RESPIRAS EN SILENCIO...\n";
                 estado.peligro = false;
             } else {
-                screen.innerHTML += "NO HAY NADA DE LO QUE ESCONDERTE.\n";
+                screen.innerHTML += "NO HAY LUGAR DONDE ESCONDERSE.\n";
             }
             break;
 
         case "cavar":
-
-            if(estado.sueloFragil){
-                screen.innerHTML += "CAVAS... ALGO ABAJO RESPONDE.\n";
-                estado.sueloFragil = false;
-                estado.corrupcion += 5;
-            } else {
-                screen.innerHTML += "EL SUELO ES DEMASIADO DURO.\n";
-            }
-            break;
-
-        case "mirar":
-            screen.innerHTML += "LA LUNA NO PARPADEA.\n";
-            break;
-
-        case "correr":
-            screen.innerHTML += "HUYES SIN DIRECCIÓN...\n";
-            document.body.classList.add("glitch");
-            estado.peligro = false;
+            screen.innerHTML += "TIERRA FRÍA... ALGO RESPONDE ABAJO.\n";
+            estado.corrupcion += 2;
             break;
 
         case "aceptar":
-            screen.innerHTML += ">>> EL SISTEMA TE RECONOCE <<<\n";
+            screen.innerHTML += ">>> EL ARCHIVO TE HA REGISTRADO <<<\n";
             document.body.classList.add("invert");
             break;
 
         default:
-            screen.innerHTML += "COMANDO EJECUTADO...\n";
+            screen.innerHTML += "COMANDO DESCONOCIDO...\n";
     }
 
     check();
-    autoScroll();
+    scroll();
 }
-
-// ---------------- PROGRESIÓN ----------------
 
 function check(){
 
-    if(estado.corrupcion > 15){
-        screen.innerHTML += "EL ARCHIVO RESPIRA...\n";
+    if(estado.corrupcion > 10){
+        screen.innerHTML += "EL SISTEMA FALLA...\n";
     }
 
-    if(estado.corrupcion > 30){
+    if(estado.corrupcion > 25){
         screen.innerHTML += "NO DEBERÍAS SEGUIR AQUÍ.\n";
         document.body.classList.add("glitch");
     }
 
-    if(estado.corrupcion > 50){
-        screen.innerHTML += ">>> PÉRDIDA DE CONTROL <<<\n";
-        document.body.classList.add("invert");
+    if(estado.corrupcion > 40){
+        screen.innerHTML += ">>> LUNA DETECTA PRESENCIA <<<\n";
     }
 }
 
-// ---------------- EVENTOS ----------------
-
-function eventos(){
+function loop(){
 
     setInterval(()=>{
 
-        let eventos = [
-            "ALGO SE MUEVE FUERA DE TU CAMPO VISUAL.",
-            "LA LUNA SE ACERCA.",
-            "EL ARCHIVO SE REESCRIBE.",
-            "RESPIRACIÓN DETECTADA DETRÁS.",
-            "NO ESTÁS SOLO."
-        ];
-
         if(Math.random() > 0.6){
+            const msgs = [
+                "LA LUNA SE ACERCA.",
+                "NO ESTÁS SOLO.",
+                "EL ARCHIVO SE REESCRIBE.",
+                "ALGO CAMINA DETRÁS DE TI."
+            ];
+
             screen.innerHTML += "\n" +
-            eventos[Math.floor(Math.random()*eventos.length)] + "\n";
+            msgs[Math.floor(Math.random()*msgs.length)] + "\n";
         }
 
         estado.corrupcion++;
 
-        autoScroll();
+        scroll();
 
-    },4000);
+    },3500);
 }
 
-// ---------------- SCROLL ----------------
-
-function autoScroll(){
+function scroll(){
     screen.scrollTop = screen.scrollHeight;
 }
 </script>
