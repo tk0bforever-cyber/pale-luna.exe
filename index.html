@@ -24,9 +24,9 @@ body{
 input{
     background:transparent;
     border:none;
+    outline:none;
     color:white;
     font-size:20px;
-    outline:none;
     font-family:"Courier New";
     width:100%;
 }
@@ -56,7 +56,9 @@ const screen = document.getElementById("screen");
 
 let estado = {
     corrupcion: 0,
-    fase: 0
+    fase: "inicio",
+    peligro: false,
+    sueloFragil: false
 };
 
 // ---------------- INTRO ----------------
@@ -64,10 +66,10 @@ let estado = {
 const intro = [
 "INICIANDO PALE_LUNA.exe...",
 "",
-"ARCHIVO INESTABLE DETECTADO",
+"SISTEMA INESTABLE DETECTADO",
 "",
-"COMANDOS DISPONIBLES:",
-"si / no / mirar / escuchar / caminar / norte / sur / correr / abrir / leer / recordar / aceptar",
+"COMANDOS:",
+"si / no / mirar / escuchar / caminar / norte / sur / correr / abrir / leer / recordar / aceptar / esconderte / cavar",
 "",
 ">"
 ];
@@ -82,6 +84,7 @@ function boot(){
         setTimeout(boot, 700);
     } else {
         input();
+        eventos();
     }
 }
 
@@ -107,88 +110,112 @@ function input(){
     autoScroll();
 }
 
-// ---------------- LÓGICA ----------------
+// ---------------- LOGICA ----------------
 
 function procesar(cmd){
 
     estado.corrupcion++;
 
+    // 🔥 eventos que activan estados contextuales
+    if(Math.random() > 0.7){
+        estado.peligro = true;
+        screen.innerHTML += "ALGO TE ESTÁ SIGUIENDO...\n";
+    }
+
+    if(Math.random() > 0.75){
+        estado.sueloFragil = true;
+        screen.innerHTML += "EL SUELO PARECE INESTABLE...\n";
+    }
+
     switch(cmd){
 
-        case "si":
-            screen.innerHTML += "ARCHIVO ACTIVADO...\n";
+        case "esconderte":
+
+            if(estado.peligro){
+                screen.innerHTML += "TE OCULTAS EN LA OSCURIDAD...\n";
+                estado.peligro = false;
+            } else {
+                screen.innerHTML += "NO HAY NADA DE LO QUE ESCONDERTE.\n";
+            }
             break;
 
-        case "no":
-            screen.innerHTML += "NEGACIÓN REGISTRADA...\n";
-            document.body.classList.add("invert");
+        case "cavar":
+
+            if(estado.sueloFragil){
+                screen.innerHTML += "CAVAS... ALGO ABAJO RESPONDE.\n";
+                estado.sueloFragil = false;
+                estado.corrupcion += 5;
+            } else {
+                screen.innerHTML += "EL SUELO ES DEMASIADO DURO.\n";
+            }
             break;
 
         case "mirar":
-            screen.innerHTML += "LA LUNA TE OBSERVA...\n";
-            break;
-
-        case "escuchar":
-            screen.innerHTML += "RESPIRACIÓN DETECTADA...\n";
-            break;
-
-        case "caminar":
-            screen.innerHTML += "TE MUEVES SIN DIRECCIÓN...\n";
-            break;
-
-        case "norte":
-            screen.innerHTML += "ENTRAS AL BOSQUE...\n";
-            break;
-
-        case "sur":
-            screen.innerHTML += "EL VACÍO TE RESPONDE...\n";
+            screen.innerHTML += "LA LUNA NO PARPADEA.\n";
             break;
 
         case "correr":
-            screen.innerHTML += "ALGO TE SIGUE MÁS RÁPIDO...\n";
+            screen.innerHTML += "HUYES SIN DIRECCIÓN...\n";
             document.body.classList.add("glitch");
-            break;
-
-        case "abrir":
-            screen.innerHTML += "ARCHIVOS CORRUPTOS ABIERTOS...\n";
-            break;
-
-        case "leer":
-            screen.innerHTML += "NO DEBERÍAS ENTENDER ESTO...\n";
-            break;
-
-        case "recordar":
-            screen.innerHTML += "ESO NO ES UN RECUERDO REAL...\n";
+            estado.peligro = false;
             break;
 
         case "aceptar":
-            screen.innerHTML += ">>> CONTROL TRANSFERIDO <<<\n";
+            screen.innerHTML += ">>> EL SISTEMA TE RECONOCE <<<\n";
             document.body.classList.add("invert");
             break;
 
         default:
-            screen.innerHTML += "COMANDO NO RECONOCIDO...\n";
+            screen.innerHTML += "COMANDO EJECUTADO...\n";
     }
 
-    checkEstado();
+    check();
     autoScroll();
 }
 
 // ---------------- PROGRESIÓN ----------------
 
-function checkEstado(){
+function check(){
 
-    if(estado.corrupcion > 10){
-        screen.innerHTML += "EL ARCHIVO CAMBIA...\n";
+    if(estado.corrupcion > 15){
+        screen.innerHTML += "EL ARCHIVO RESPIRA...\n";
     }
 
-    if(estado.corrupcion > 20){
+    if(estado.corrupcion > 30){
+        screen.innerHTML += "NO DEBERÍAS SEGUIR AQUÍ.\n";
         document.body.classList.add("glitch");
     }
 
-    if(estado.corrupcion > 35){
-        screen.innerHTML += "NO PUEDES SALIR.\n";
+    if(estado.corrupcion > 50){
+        screen.innerHTML += ">>> PÉRDIDA DE CONTROL <<<\n";
+        document.body.classList.add("invert");
     }
+}
+
+// ---------------- EVENTOS ----------------
+
+function eventos(){
+
+    setInterval(()=>{
+
+        let eventos = [
+            "ALGO SE MUEVE FUERA DE TU CAMPO VISUAL.",
+            "LA LUNA SE ACERCA.",
+            "EL ARCHIVO SE REESCRIBE.",
+            "RESPIRACIÓN DETECTADA DETRÁS.",
+            "NO ESTÁS SOLO."
+        ];
+
+        if(Math.random() > 0.6){
+            screen.innerHTML += "\n" +
+            eventos[Math.floor(Math.random()*eventos.length)] + "\n";
+        }
+
+        estado.corrupcion++;
+
+        autoScroll();
+
+    },4000);
 }
 
 // ---------------- SCROLL ----------------
