@@ -8,7 +8,7 @@
 body{
     margin:0;
     background:black;
-    color:#dcdcdc;
+    color:#d8d8d8;
     font-family:"Courier New", monospace;
     overflow:hidden;
 }
@@ -18,7 +18,7 @@ body{
     overflow-y:auto;
     padding:30px;
     white-space:pre-line;
-    font-size:20px;
+    font-size:19px;
     line-height:1.6;
 }
 
@@ -26,27 +26,21 @@ input{
     background:transparent;
     border:none;
     outline:none;
-    color:#dcdcdc;
-    font-size:20px;
+    color:#d8d8d8;
+    font-size:19px;
     font-family:"Courier New";
     width:100%;
 }
 
-.glitch{
-    animation:glitch 0.08s infinite;
-}
+.glitch{ animation:glitch 0.08s infinite; }
 
 @keyframes glitch{
     0%{transform:translate(0,0);}
-    25%{transform:translate(-2px,1px);}
     50%{transform:translate(2px,-1px);}
-    75%{transform:translate(-1px,2px);}
     100%{transform:translate(0,0);}
 }
 
-.invert{
-    filter:invert(1);
-}
+.invert{ filter:invert(1); }
 </style>
 </head>
 
@@ -57,23 +51,27 @@ input{
 <script>
 const screen = document.getElementById("screen");
 
-let estado = {
-    fase: 0,
+let state = {
+    loc: "inicio",
     peligro: false,
+    escondido: false,
+    cavado: false,
     corrupcion: 0,
-    ubicacion: "desconocida"
+    luna: 0
 };
+
+// ---------------- INTRO ----------------
 
 const intro = [
 "INICIANDO SISTEMA...",
 "",
-"ARCHIVO: LUNA_PÁLIDA.sys",
-"ESTADO: CORRUPTO",
+"LUNA_PÁLIDA.sys CARGADO",
+"ESTADO: INESTABLE",
 "",
 "UBICACIÓN: DESCONOCIDA",
 "",
 "COMANDOS:",
-"mirar / caminar / norte / sur / esconderte / cavar / aceptar",
+"mirar / norte / sur / bosque / vacío / esconderte / cavar / inventario / aceptar",
 "",
 ">"
 ];
@@ -85,7 +83,7 @@ function boot(){
         screen.innerHTML += intro[i] + "\n";
         i++;
         scroll();
-        setTimeout(boot, 700);
+        setTimeout(boot, 650);
     } else {
         input();
         loop();
@@ -93,6 +91,8 @@ function boot(){
 }
 
 boot();
+
+// ---------------- INPUT ----------------
 
 function input(){
     const inp = document.createElement("input");
@@ -104,7 +104,7 @@ function input(){
             const cmd = inp.value.toLowerCase().trim();
             screen.innerHTML += cmd + "\n";
             inp.remove();
-            ejecutar(cmd);
+            run(cmd);
             input();
         }
     });
@@ -112,102 +112,144 @@ function input(){
     scroll();
 }
 
-function ejecutar(cmd){
+// ---------------- LOGICA ----------------
 
-    estado.corrupcion++;
+function run(cmd){
 
-    // eventos ocultos
+    state.corrupcion++;
+
+    // peligro dinámico
     if(Math.random() > 0.75){
-        estado.peligro = true;
-        screen.innerHTML += "ALGO TE OBSERVA...\n";
+        state.peligro = true;
+        screen.innerHTML += "SENSACIÓN: ALGO TE SIGUE...\n";
     }
 
     switch(cmd){
 
         case "mirar":
-            screen.innerHTML += "LA LUNA NO ESTÁ FIJA.\n";
-            break;
-
-        case "caminar":
-            estado.ubicacion = "sendero";
-            screen.innerHTML += "AVANZAS SIN MAPA.\n";
+            screen.innerHTML += "LA LUNA NO PARPADEA.\n";
+            state.luna++;
             break;
 
         case "norte":
-            estado.ubicacion = "bosque";
-            screen.innerHTML += "ENTRAS AL BOSQUE MUERTO.\n";
+            state.loc = "bosque";
+            screen.innerHTML += "ENTRAS AL BOSQUE SIN LUZ.\n";
             break;
 
         case "sur":
-            estado.ubicacion = "vacío";
+            state.loc = "vacío";
             screen.innerHTML += "NO HAY NADA AQUÍ.\n";
             break;
 
+        case "bosque":
+            screen.innerHTML += "ÁRBOLES MUERTOS TE OBSERVAN.\n";
+            break;
+
+        case "vacío":
+            screen.innerHTML += "EL VACÍO RESPIRA.\n";
+            break;
+
         case "esconderte":
-            if(estado.peligro){
+            if(state.peligro){
+                state.escondido = true;
+                state.peligro = false;
                 screen.innerHTML += "RESPIRAS EN SILENCIO...\n";
-                estado.peligro = false;
             } else {
-                screen.innerHTML += "NO HAY LUGAR DONDE ESCONDERSE.\n";
+                screen.innerHTML += "NO HAY DE QUÉ ESCONDERSE.\n";
             }
             break;
 
         case "cavar":
-            screen.innerHTML += "TIERRA FRÍA... ALGO RESPONDE ABAJO.\n";
-            estado.corrupcion += 2;
+            if(!state.cavado){
+                state.cavado = true;
+                screen.innerHTML += "CAVAS... ALGO RESPONDE ABAJO.\n";
+            } else {
+                screen.innerHTML += "YA HAY UN AGUJERO.\n";
+            }
+            break;
+
+        case "inventario":
+            screen.innerHTML +=
+            "INVENTARIO:\n- tierra\n- fragmento desconocido\n";
             break;
 
         case "aceptar":
-            screen.innerHTML += ">>> EL ARCHIVO TE HA REGISTRADO <<<\n";
-            document.body.classList.add("invert");
-            break;
+            ending();
+            return;
 
         default:
-            screen.innerHTML += "COMANDO DESCONOCIDO...\n";
+            screen.innerHTML += "COMANDO INVALIDO.\n";
     }
 
     check();
     scroll();
 }
 
+// ---------------- SISTEMA ----------------
+
 function check(){
 
-    if(estado.corrupcion > 10){
-        screen.innerHTML += "EL SISTEMA FALLA...\n";
+    if(state.corrupcion > 10){
+        screen.innerHTML += "EL ARCHIVO SE DEFORMA...\n";
     }
 
-    if(estado.corrupcion > 25){
-        screen.innerHTML += "NO DEBERÍAS SEGUIR AQUÍ.\n";
+    if(state.corrupcion > 25){
         document.body.classList.add("glitch");
+        screen.innerHTML += "NO ESTÁS SOLO.\n";
     }
 
-    if(estado.corrupcion > 40){
-        screen.innerHTML += ">>> LUNA DETECTA PRESENCIA <<<\n";
+    if(state.luna > 8){
+        screen.innerHTML += "LA LUNA HA NOTADO TU PRESENCIA.\n";
+    }
+
+    if(state.cavado && state.peligro){
+        screen.innerHTML += "ALGO SE MUEVE BAJO TIERRA...\n";
     }
 }
+
+// ---------------- LOOP ----------------
 
 function loop(){
 
     setInterval(()=>{
 
-        if(Math.random() > 0.6){
-            const msgs = [
-                "LA LUNA SE ACERCA.",
-                "NO ESTÁS SOLO.",
-                "EL ARCHIVO SE REESCRIBE.",
-                "ALGO CAMINA DETRÁS DE TI."
-            ];
+        const events = [
+            "CRUJIDO DETRÁS DE TI.",
+            "LA LUNA SE ACERCA.",
+            "EL BOSQUE CAMBIA.",
+            "NO CONFÍES EN EL SUELO.",
+            "RESPIRACIÓN CERCA."
+        ];
 
+        if(Math.random() > 0.6){
             screen.innerHTML += "\n" +
-            msgs[Math.floor(Math.random()*msgs.length)] + "\n";
+            events[Math.floor(Math.random()*events.length)] + "\n";
         }
 
-        estado.corrupcion++;
-
+        state.corrupcion++;
         scroll();
 
-    },3500);
+    },3000);
 }
+
+// ---------------- FINAL ----------------
+
+function ending(){
+
+    if(state.cavado){
+        screen.innerHTML += "\nFINAL: LO QUE ESTABA ABAJO TE REEMPLAZA.\n";
+        document.body.classList.add("invert");
+    }
+    else if(state.luna > 5){
+        screen.innerHTML += "\nFINAL: LA LUNA TE REGISTRA.\n";
+        document.body.classList.add("glitch");
+    }
+    else{
+        screen.innerHTML += "\nFINAL: DESPIERTAS... O CREES DESPERTAR.\n";
+    }
+}
+
+// ---------------- SCROLL ----------------
 
 function scroll(){
     screen.scrollTop = screen.scrollHeight;
