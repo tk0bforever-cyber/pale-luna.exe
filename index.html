@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PALE_LUNA.exe</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#e6e6e6;
+    font-family:"Courier New", monospace;
+    padding:30px;
+    overflow:hidden;
+}
+
+#screen{
+    white-space:pre-line;
+    font-size:20px;
+    line-height:1.6;
+}
+
+input{
+    background:transparent;
+    border:none;
+    outline:none;
+    color:#e6e6e6;
+    font-size:20px;
+    font-family:"Courier New";
+    width:100%;
+}
+
+.glitch{
+    animation:glitch 0.08s infinite;
+}
+
+@keyframes glitch{
+    0%{transform:translate(0,0);}
+    25%{transform:translate(-2px,1px);}
+    50%{transform:translate(2px,-1px);}
+    75%{transform:translate(-1px,2px);}
+    100%{transform:translate(0,0);}
+}
+
+.invert{
+    filter:invert(1);
+}
+
+.flicker{
+    animation:flicker 0.15s infinite;
+}
+
+@keyframes flicker{
+    0%{opacity:1;}
+    50%{opacity:0.4;}
+    100%{opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="screen"></div>
+
+<script>
+const screen = document.getElementById("screen");
+
+let estado = {
+    corrupcion: 0,
+    entidad: false,
+    comandos: 0
+};
+
+// ---------------- ARCHIVO ABRIENDO ----------------
+
+const boot = [
+"ABRIENDO ARCHIVO: PALE_LUNA.exe",
+"",
+"RECUPERANDO DATOS...",
+"ERROR: ARCHIVO PARCIALMENTE CORRUPTO",
+"",
+"¿DESEAS CONTINUAR? (SI/NO)",
+">"
+];
+
+let i = 0;
+
+function imprimirBoot(){
+    if(i < boot.length){
+        screen.innerHTML += boot[i] + "\n";
+        i++;
+        setTimeout(imprimirBoot, 900);
+    } else {
+        input();
+        eventosMalditos();
+    }
+}
+
+imprimirBoot();
+
+// ---------------- INPUT ----------------
+
+function input(){
+    const inp = document.createElement("input");
+    screen.appendChild(inp);
+    inp.focus();
+
+    inp.addEventListener("keydown",(e)=>{
+        if(e.key === "Enter"){
+            const cmd = inp.value.toLowerCase().trim();
+            screen.innerHTML += cmd + "\n";
+            inp.remove();
+            procesar(cmd);
+        }
+    });
+}
+
+// ---------------- LÓGICA ----------------
+
+function procesar(cmd){
+
+    estado.comandos++;
+    estado.corrupcion += 5;
+
+    // RESPUESTA DEL "ARCHIVO"
+
+    if(cmd === "si"){
+        screen.innerHTML += "\nCARGANDO ENTORNO...\n";
+        pantallaInicial();
+    }
+
+    else if(cmd === "no"){
+        pantallaRebelde();
+    }
+
+    else if(cmd === "mirar"){
+        screen.innerHTML += "\nNO HAY NADA QUE VER AQUÍ.\n";
+    }
+
+    else{
+        screen.innerHTML += "\nCOMANDO NO RECONOCIDO.\n";
+    }
+
+    if(estado.comandos > 5){
+        despertarEntidad();
+    }
+
+    input();
+}
+
+// ---------------- ESCENAS ----------------
+
+function pantallaInicial(){
+    setTimeout(()=>{
+        screen.innerHTML += "\nUBICACIÓN: BOSQUE NO REGISTRADO\n";
+    },800);
+
+    setTimeout(()=>{
+        screen.innerHTML += "LA LUNA NO DEBERÍA ESTAR AQUÍ\n";
+    },2000);
+
+    setTimeout(()=>{
+        document.body.classList.add("glitch");
+    },4000);
+}
+
+function pantallaRebelde(){
+    setTimeout(()=>{
+        document.body.classList.add("invert");
+        screen.innerHTML += "\nEL ARCHIVO NO ACEPTA NEGACIÓN.\n";
+    },800);
+
+    setTimeout(()=>{
+        screen.innerHTML += "TE QUEDAS AQUÍ.\n";
+    },2000);
+}
+
+// ---------------- ENTIDAD ----------------
+
+function despertarEntidad(){
+
+    if(estado.entidad) return;
+
+    estado.entidad = true;
+
+    setTimeout(()=>{
+        screen.innerHTML += "\nALGO HA NOTADO TU PRESENCIA...\n";
+    },1000);
+
+    setTimeout(()=>{
+        document.body.classList.add("flicker");
+    },2000);
+
+    setTimeout(()=>{
+        screen.innerHTML += "\nNO ERA UN JUEGO.\n";
+    },4000);
+
+    setTimeout(()=>{
+        screen.innerHTML += "\nERA UNA OBSERVACIÓN.\n";
+    },6000);
+
+    setTimeout(()=>{
+        screen.innerHTML += "\nPALE_LUNA.exe HA TOMADO CONTROL.\n";
+    },9000);
+}
+
+// ---------------- EVENTOS MALDITOS ----------------
+
+function eventosMalditos(){
+
+    setInterval(()=>{
+
+        let eventos = [
+            "EL ARCHIVO SE REESCRIBE SOLO...",
+            "NO DEBERÍAS ESTAR LEYENDO ESTO.",
+            "LA LUNA SE ACERCA A TU PANTALLA.",
+            "SE DETECTA PRESENCIA ADICIONAL.",
+            "ERROR: MEMORIA COMPROMETIDA."
+        ];
+
+        let e = eventos[Math.floor(Math.random()*eventos.length)];
+
+        screen.innerHTML += "\n" + e + "\n";
+
+        estado.corrupcion++;
+
+        if(estado.corrupcion > 50){
+            document.body.classList.add("invert");
+        }
+
+        if(estado.corrupcion > 80){
+            screen.innerHTML += "\n>>> NO PUEDES SALIR <<<\n";
+        }
+
+    },4000);
+}
+</script>
+
+</body>
+</html>
